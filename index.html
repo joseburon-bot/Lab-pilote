@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pilot Lab">
+<meta name="theme-color" content="#086678">
+<title>Pilot Lab by Azzura</title>
+<style>
+:root{--bg:#eef3f6;--fg:#0f2537;--card:#ffffff;--mut:#526b7e;--ac:#d96b27;--ac2:#0e7490;--ok:#0f9d68;--bd:#d3e0e8;--ink:#0b1f2e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07131c;--fg:#e6eff5;--card:#0e2230;--mut:#8fa7b8;--ac:#f0823b;--ac2:#22b8cf;--ok:#2dd48f;--bd:#1d3a4c;--ink:#e6eff5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#07131c;--fg:#e6eff5;--card:#0e2230;--mut:#8fa7b8;--ac:#f0823b;--ac2:#22b8cf;--ok:#2dd48f;--bd:#1d3a4c;--ink:#e6eff5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:
+ radial-gradient(900px 520px at 85% -10%,rgba(10,132,255,.20),transparent 62%),
+ radial-gradient(760px 460px at -10% 25%,rgba(56,189,248,.16),transparent 62%),
+ radial-gradient(620px 380px at 50% 115%,rgba(255,122,61,.08),transparent 60%),
+ var(--bg);
+color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 14px 48px;max-width:640px;margin:auto}
+.hd{position:relative;overflow:hidden;background:linear-gradient(135deg,#071d2c 0%,#0b4f63 58%,#117a8b 100%);color:#fff;margin:0 -14px 14px;padding:26px 20px 22px;border-radius:0 0 28px 28px;box-shadow:0 12px 28px rgba(6,43,87,.22)}
+.hd::after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.09)}
+h1{font-size:40px;line-height:1.02;margin:0;letter-spacing:.2px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+.by{font-size:17px;color:#bcd9ff;margin:4px 0 0;font-style:italic}
+p.mut,.mut{color:var(--mut);font-size:14px;margin:4px 0 12px}
+nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:5px;margin:12px 0 16px;box-shadow:0 8px 22px rgba(7,29,44,.08);position:sticky;top:8px;z-index:20;backdrop-filter:blur(10px)}
+nav button{flex:1;border:0;background:transparent;color:var(--mut);padding:11px 6px;font:inherit;font-weight:700;border-radius:13px;transition:.18s;box-shadow:none}
+nav button.on{background:linear-gradient(135deg,var(--ac),#e88d4f);color:#fff;box-shadow:0 6px 14px rgba(255,122,61,.28)}
+.tab{display:none;animation:fade .22s ease}.tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 6px 18px rgba(7,29,44,.06)}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0}
+input,select{font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:12px 13px;min-width:0;width:100%;transition:.18s}
+input:focus,select:focus{border-color:var(--ac2);box-shadow:0 0 0 4px rgba(10,132,255,.13);outline:none}
+.pn{flex:1.3}.pv{flex:1}.nm{font-weight:800;font-size:18px}
+button{font:inherit;border:1.5px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:12px 16px;font-weight:700;transition:.18s;box-shadow:0 3px 10px rgba(15,42,61,.06);cursor:pointer}
+button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(135deg,var(--ac),#e88d4f);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(255,122,61,.30)}
+button.x{border-color:var(--bd);color:var(--mut);padding:9px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:999px;padding:3px 10px;color:var(--mut);background:rgba(10,132,255,.08)}
+.dot{width:14px;height:14px;border-radius:50%;background:#b9c6cf;box-shadow:0 0 0 4px rgba(0,0,0,.05);flex:0 0 auto}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(18,160,92,.16)}
+.dot.warn{background:#f0a500;box-shadow:0 0 0 4px rgba(240,165,0,.16)}
+.dot.bad{background:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.16)}
+.gauge{display:flex;gap:6px;margin:12px 0}
+.gauge div{flex:1 1 0;min-width:0;border:1px solid var(--bd);border-top:3px solid var(--ac2);border-radius:14px;padding:9px 8px;background:var(--card);box-shadow:0 6px 16px rgba(7,29,44,.06)}
+.gauge b{display:block;font-size:20px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge span{display:block;font-size:9px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st{font-weight:700;margin:10px 0 2px;min-height:22px}
+#res{color:var(--ok);font-size:14px;min-height:20px;font-weight:600}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--bd);padding:9px 6px;text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.3px}
+td.best{color:var(--ok);font-weight:800}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:8px 0 0}
+.lg i{display:inline-block;width:16px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+h2{font-size:18px;margin:18px 0 8px}
+details.pr summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:800;font-size:17px;padding:2px 0}
+details.pr summary::-webkit-details-marker{display:none}
+details.pr summary::before{content:"▸";color:var(--ac);transition:transform .18s}
+details.pr[open] summary::before{transform:rotate(90deg)}
+.sn{flex:1}
+details.pr .nm{margin:10px 0 6px;font-size:15px}
+.prm{padding:10px 0;border-top:1px solid var(--bd)}
+.prm .pn{border:0;background:transparent;padding:2px 0;font-weight:700;font-size:15px;border-radius:0;box-shadow:none}
+.stp{display:flex;gap:8px;align-items:center;margin-top:6px}
+.stp .pv{text-align:center;font-size:19px;font-weight:800;height:48px;flex:1}
+#store,#profiles{margin-top:8px}#set hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
+.diag{border-left:4px solid var(--ac2);padding-left:12px;margin:8px 0 12px;font-size:14px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(18,160,92,.14);color:var(--ok)}
+.badge.warn{background:rgba(240,165,0,.16);color:#b87700}
+.badge.bad{background:rgba(229,72,77,.16);color:#c93237}
+.hlp{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.5);font-size:20px;box-shadow:none}
+dialog#aide{border:1px solid var(--bd);border-radius:22px;background:var(--card);color:var(--fg);max-width:600px;width:calc(100% - 28px);max-height:86vh;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog#aide::backdrop{background:rgba(0,0,0,.5)}
+dialog#aide h2{margin:0 0 8px}dialog#aide h3{font-size:15px;margin:14px 0 4px;color:var(--ac2)}dialog#aide p,dialog#aide li{font-size:14px;margin:3px 0}dialog#aide ol,dialog#aide ul{padding-left:20px;margin:4px 0}
+.seg{display:flex;gap:4px;border:1.5px solid var(--bd);border-radius:16px;padding:4px;margin:8px 0}
+.seg button{flex:1;border:0;box-shadow:none;border-radius:12px;padding:12px 6px;background:transparent}
+.seg button.on{background:var(--ac2);color:#fff}
+.seg button:disabled{opacity:.5}
+.cap-box{margin:6px 0 0;padding:8px 10px;border:1px dashed var(--bd);border-radius:12px;font-size:13px}
+td.chg{font-weight:800;color:var(--ac)}
+</style></head><body>
+<header class="hd"><button class="hlp" id="hlp" aria-label="Aide">?</button><h1>Pilot Lab</h1>
+<div class="by"><em>by Azzura</em></div></header>
+<p class="mut">Comparez la capacité du pilote à maintenir le cap demandé, en mesurant ses déviations.</p>
+<nav><button data-t="src" class="on">Source</button><button data-t="set">Réglages</button><button data-t="ess">Essai</button><button data-t="resultat">Résultat</button></nav>
+
+<section id="src" class="tab on">
+ <div class="card"><div style="font-size:17px;font-weight:800;margin:0 0 4px">D’où vient le cap ?</div>
+ <p class="mut" style="margin:0 0 6px;font-size:13px">Choisissez le GPS du téléphone, ou les trames NMEA envoyées par le bateau (OpenCPN, multiplexeur).</p>
+ <div class="seg" id="srcsw"><button type="button" data-s="gps">📍 GPS téléphone</button><button type="button" data-s="nmea">📡 NMEA</button></div>
+ <div id="srcinfo" class="mut" style="font-size:12px;margin:0"></div></div>
+ <div class="card" id="nmea-box" style="display:none">
+  <div style="font-size:15px;font-weight:800;margin:0 0 8px">Réglages NMEA</div>
+  <div class="row"><div style="flex:1.6"><label for="nmea-ip">Adresse IP</label><input id="nmea-ip" placeholder="255.255.255.255" inputmode="decimal"></div><div style="flex:1"><label for="nmea-port">Port</label><input id="nmea-port" placeholder="10110" inputmode="numeric"></div></div>
+  <div class="row"><div style="flex:1"><label for="nmea-proto">Protocole</label><select id="nmea-proto"><option value="udp">UDP</option><option value="tcp">TCP</option></select></div></div>
+  <div class="row"><button class="pri" id="nmea-connect" style="flex:1">Connecter</button><button id="nmea-disconnect" style="flex:1">Déconnecter</button></div>
+  <p class="mut" id="nmea-status" role="status" style="margin:6px 0 0">Statut : non connecté</p>
+ </div>
+</section>
+
+<section id="set" class="tab">
+ <p class="mut">Choisissez le pilote testé, puis notez ses réglages pour vous en souvenir. Ils seront repris dans le tableau de diagnostic de l’onglet Résultat.</p>
+ <div class="card"><label for="pil">Type de pilote</label><select id="pil"></select></div>
+ <div id="card-pil"></div>
+ <div class="card"><label for="memo">Nom du réglage</label><input id="memo" maxlength="60" placeholder="Ex. AC12 1"><button id="store">Enregistrer</button><hr><label for="profiles">Réglages enregistrés</label><select id="profiles"></select><div class="row"><button id="load">Charger</button><button id="drop">Supprimer</button></div><p class="mut" id="msg" role="status"></p></div>
+</section>
+
+<section id="ess" class="tab">
+ <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><span id="srcmode" class="tag" style="font-weight:700"></span><span id="testtag" class="tag"></span></div>
+ <div class="row" style="justify-content:flex-start"><span id="gpsdot" class="dot"></span><span id="gpstxt" class="mut" style="margin:0">GPS arrêté</span></div>
+ <div class="gauge"><div><span>Cap GPS</span><b id="cog">---</b></div><div><span>Déviation</span><b id="dev">--</b></div><div><span>Vitesse fond</span><b id="sog">--</b></div></div>
+ <div class="card">
+  <div class="row"><div style="flex:1"><label for="target">Cap demandé (°)</label><input id="target" inputmode="numeric" placeholder="Ex. 175"></div><div style="flex:1"><label for="wind">Vent (nœuds)</label><input id="wind" inputmode="decimal" placeholder="Ex. 12"></div></div>
+  <div class="row"><div style="flex:1"><label for="sea">État de la mer</label><select id="sea"><option value="0">Mer plate</option><option value="1">Mer belle</option><option value="2">Peu agitée</option><option value="3">Agitée</option><option value="4">Forte</option></select></div></div>
+  <div class="row"><div style="flex:1"><label for="thr">Seuil de déviation (°)</label><input id="thr" inputmode="decimal" placeholder="Ex. 3"></div><div style="flex:1"><label for="tol">Tolérance de retour (±°)</label><input id="tol" inputmode="decimal" placeholder="Ex. 1"></div></div>
+  <div class="row"><div style="flex:1"><label for="win">Durée d’analyse d’une déviation</label><select id="win"><option value="30">30 secondes</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="600">10 minutes</option><option value="900">15 minutes</option><option value="1200">20 minutes</option></select></div></div>
+  <div class="row"><div style="flex:1"><label for="note">Note (facultatif)</label><input id="note" maxlength="120" placeholder="Ex. vent travers, mer agitée"></div></div>
+ </div>
+
+ <div id="st">Arrêté</div><div id="res"></div>
+ <div class="row" style="flex-wrap:wrap"><button id="prep" style="flex:1 1 46%"><span id="gpsbtn" class="dot" style="display:inline-block;vertical-align:middle;margin-right:8px"></span><span id="prep-lbl">GPS on</span></button><button id="stop" style="flex:1 1 46%">Arrêter l’essai</button><button class="pri" id="go" style="flex:1 1 100%">Démarrer l’essai</button><button id="demo" style="flex:1 1 100%">Démo</button></div>
+ <p class="mut">Le pilote doit maintenir le cap demandé. Lorsque le cap s’écarte de plus que le seuil, l’appli mesure la déviation, le temps de retour dans la tolérance, l’écart moyen, l’écart maximal et les oscillations. La déviation est analysée jusqu’au retour dans la tolérance, avec un maximum réglable de 30 secondes à 20 minutes (2 minutes par défaut). Préparez d’abord la réception : attendez le voyant vert, puis démarrez l’essai. Le bouton Démo simule une déviation pour voir le résultat sans naviguer.</p>
+</section>
+
+<section id="resultat" class="tab">
+ <div class="card"><div id="rtitle" class="nm"></div><div id="rinfo" class="mut"></div></div>
+ <div class="gauge"><div><span>Déviation max.</span><b id="rmax">--</b></div><div><span>Retour</span><b id="rret">--</b></div><div><span>Écart moyen</span><b id="ravg">--</b></div></div>
+ <div class="card"><div style="font-size:13px;font-weight:800;color:var(--mut);margin:0 0 6px"><span id="rwin">Dernière déviation</span></div><div id="rchart"></div><div class="lg" id="rlg"></div></div>
+ <div class="card"><div style="font-size:13px;font-weight:800;color:var(--mut);margin:0 0 6px">Courbe de tout l’essai</div><div id="rfull"></div><div class="lg" id="rlgfull"></div></div>
+ <div class="card" id="diag-card" style="display:none">
+  <div style="font-size:15px;font-weight:800;margin:0 0 6px">Analyse et réglages conseillés</div>
+  <div id="diag-summary" class="diag"></div>
+  <div class="sc"><table><thead><tr><th>Paramètre</th><th>Actuel</th><th>Piste conseillée</th><th>Justification</th></tr></thead><tbody id="diag-tbody"></tbody></table></div>
+  <p class="mut" style="margin:8px 0 0;font-size:12px">Repères indicatifs déduits de la courbe (dépassement, oscillations, retour, biais) et de l’état de la mer. Testez un réglage à la fois en navigation.</p>
+ </div>
+ <h2>Déviations du pilote sélectionné</h2><div id="revl"></div>
+ <div class="row" style="margin-top:10px"><button class="pri" id="newtest" style="flex:1">Nouvel essai</button><button id="clear" style="flex:1">Tout effacer</button></div>
+</section>
+
+<dialog id="aide"><h2>Aide</h2>
+<h3>Faire un essai</h3><ol><li>Onglet Source : choisissez GPS téléphone ou NMEA (le bateau). En NMEA (APK seulement) : UDP 255.255.255.255 port 10110 au départ, modifiables, TCP possible avec l’adresse de l’appareil qui émet. La fenêtre Flux NMEA : vert = cap reçu, orange = trames sans cap, rouge = rien.</li><li>Onglet Réglages : choisissez le type de pilote et notez ses réglages (enregistrables sous un nom).</li><li>Onglet Essai : saisissez le cap demandé, le vent et l’état de la mer.</li><li>Touchez « GPS on » ou « NMEA on » et attendez le voyant vert.</li><li>Touchez « Démarrer l’essai », puis provoquez une déviation de quelques degrés au-delà du seuil.</li><li>L’analyse démarre seule. Touchez « Arrêter l’essai » à la fin, puis ouvrez l’onglet Résultat.</li></ol>
+<h3>Vocabulaire</h3><ul><li><b>Seuil</b> : écart au cap qui déclenche la mesure.</li><li><b>Tolérance</b> : zone ± autour du cap où il est considéré comme retrouvé.</li><li><b>Durée d’analyse</b> : temps maximal suivi après une déviation (30 s à 20 min). 1 min suffit pour un pilote réactif, 2 à 3 min pour un bateau lourd, 10 à 20 min pour un suivi long. L’analyse s’arrête plus tôt si le cap reste dans la tolérance 10 s.</li><li><b>Déviation max</b> : plus grand écart mesuré.</li><li><b>Retour</b> : temps pour revenir dans la tolérance.</li><li><b>Écart moyen</b> : moyenne des écarts en valeur absolue.</li><li><b>Oscillations</b> : nombre d’inversions de bord autour du cap.</li></ul>
+<h3>Résultat et conseils</h3><p>Le tableau de réglages conseillés donne des pistes indicatives déduites de la courbe. Testez un seul réglage à la fois en navigation.</p>
+<h3>Limites</h3><ul><li>Préférez le cap compas par NMEA (HDT, HDG, HDM). Le GPS et COG donnent la route fond, faussée par le courant et la dérive ; sous 1,5 nd ils sont ignorés.</li><li>Le cap demandé doit avoir la même référence (vrai ou magnétique) que la source.</li><li>Le bouton Démo simule une déviation de 45 s sans naviguer.</li><li>Les données restent sur votre appareil.</li></ul>
+<div class="row"><button class="pri" id="aidex" style="flex:1">Fermer</button></div></dialog>
+<script>(function(){var d=document.getElementById("aide");document.getElementById("hlp").onclick=function(){d.showModal()};document.getElementById("aidex").onclick=function(){d.close()};d.addEventListener("click",function(e){if(e.target===d)d.close()})})();</script>
+<script>
+const K="pilot_lab_pilote_v1";
+let S={pilot:"Simrad AC12",params:[],events:[],thr:3,tol:1,wind:"",sea:"2",target:"",win:120,note:"",profiles:[]};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=a=>((a%360)+360)%360;
+const diff=(a,b)=>{const d=norm(a-b);return d>180?d-360:d};
+const parseNum=v=>{const n=parseFloat(String(v).replace(",","."));return Number.isFinite(n)?n:NaN};
+const SEA_LABELS=["Mer plate","Mer belle","Peu agitée","Agitée","Forte"];
+const TPL={
+ "Simrad AC12 HI":["Gain de barre","Contre-barre","Rate limit","Autotrim"],
+ "Simrad AC12 LO":["Gain de barre","Contre-barre","Rate limit","Autotrim"],
+ "Simrad AC42":["Gain de barre","Contre-barre","Rate limit","Autotrim"],
+ "Simrad NAC-3":["Taux de giration","Gain de barre","Contre-barre","Autotrim","Initialisation barre","Limite de barre"],
+ "Raymarine":["Gain de barre","Contre-barre","Autotrim","Niveau de réponse"],
+ "Autre":["Gain / P","Amortissement / D","Intégrale / I"]
+};
+
+const ensure=()=>{
+ if(!Array.isArray(S.params))S.params=[];
+ const names=TPL[S.pilot]||[];
+ S.params=names.map(n=>{const old=S.params.find(q=>q.n==n);return old||{n,v:""}});
+};
+
+/* réglages du pilote */
+function renderSet(){
+ ensure();
+ const el=document.getElementById("card-pil");
+ el.innerHTML=`<details class="card pr" open><summary><span class="sn">${esc(S.pilot)}</span></summary>`+
+ S.params.map((q,j)=>`<div class="prm"><input class="pn" data-j="${j}" value="${esc(q.n)}" readonly><div class="stp"><input class="pv" data-j="${j}" value="${esc(q.v)}" inputmode="decimal" placeholder="Valeur actuelle"></div></div>`).join("")+
+ `</details>`;
+ const sel=document.getElementById("pil");
+ sel.innerHTML=Object.keys(TPL).map(t=>`<option${t==S.pilot?" selected":""}>${t}</option>`).join("");
+ sel.value=S.pilot;
+}
+document.getElementById("pil").addEventListener("change",e=>{S.pilot=e.target.value;S.params=[];ensure();save();renderSet()});
+document.getElementById("card-pil").addEventListener("input",e=>{
+ const j=e.target.dataset.j;if(j!==undefined){S.params[+j].v=e.target.value;save()}
+});
+
+/* essai */
+$("#wind").value=S.wind;$("#sea").value=S.sea;$("#thr").value=S.thr;$("#tol").value=S.tol;$("#target").value=S.target;
+$("#wind").oninput=e=>{S.wind=e.target.value;save()};
+$("#sea").onchange=e=>{S.sea=e.target.value;save()};
+$("#target").oninput=e=>{S.target=e.target.value.trim();save()};
+$("#thr").oninput=e=>{const v=parseNum(e.target.value);S.thr=Number.isFinite(v)?Math.max(1,v):3;save()};
+$("#tol").oninput=e=>{const v=parseNum(e.target.value);S.tol=Number.isFinite(v)?Math.max(.5,v):1;save()};
+if(![30,60,120,180,600,900,1200].includes(+S.win))S.win=120;
+$("#win").value=String(S.win);$("#win").onchange=e=>{S.win=+e.target.value;save()};
+$("#note").value=S.note;$("#note").oninput=e=>{S.note=e.target.value;save()};
+const setSt=t=>$("#st").textContent=t;
+let ev=null,watch=null,last=null,wl=null,dm=false,sess=null,nmeaSrc="";
+const curSrc=()=>S.src==="nmea"?(nmeaSrc||"NMEA"):"GPS";
+const isCog=()=>!dm&&(curSrc()==="GPS"||curSrc()==="COG");
+const capOk=()=>!!(last&&last.cog!=null&&(!isCog()||last.sog>=1.5));
+
+function gpsState(state,text){
+ const d=$("#gpsdot"),t=$("#gpstxt"),b=$("#gpsbtn");
+ d.className="dot "+state;t.textContent=text;
+ if(b)b.className="dot "+state;
+}
+function paint(){
+ if(watch==null)gpsState("bad","GPS arrêté");
+ else if(capOk())gpsState("ok","GPS actif · cap disponible");
+ else if(last)gpsState("warn","GPS actif · cap ou vitesse insuffisant");
+ else gpsState("warn","GPS actif · recherche du signal");
+ $("#cog").textContent=last&&last.cog!=null?String(Math.round(last.cog)).padStart(3,"0")+"°":"---";
+ $("#sog").textContent=last&&last.sog!=null?last.sog.toFixed(1)+" nd":"--";
+ const target=parseNum(S.target);
+ $("#dev").textContent=last&&last.cog!=null&&Number.isFinite(target)?(diff(last.cog,target)>0?"+":"")+diff(last.cog,target).toFixed(1)+"°":"--";
+}
+
+function feed(t,cog,sog){
+ last={cog,sog};
+ const target=parseNum(S.target);
+ if(!Number.isFinite(target)){setSt("Indiquez d’abord le cap demandé");paint();return}
+ if(isCog()&&!(sog>=1.5)){setSt("Vitesse trop faible, route fond ignorée");paint();return}
+ const deviation=diff(cog,target);
+ if(sess){
+  const ts=dm?t:(performance.now()-sess.t0)/1000;
+  sess.samples.push({t:ts,d:deviation});
+ }
+ if(!sess){paint();return}
+ if(!ev){
+  if(Math.abs(deviation)>S.thr){
+   ev={t0:t,win:+S.win||120,target,pts:[{t:0,d:deviation}],backAt:null};
+   setSt("Déviation détectée, analyse 0 / "+(+S.win||120)+" s");
+  }else{
+   setSt("Cap dans la tolérance");
+  }
+ }else{
+  const dt=t-ev.t0;ev.pts.push({t:dt,d:deviation});
+  const inside=Math.abs(deviation)<=S.tol;
+  if(inside&&ev.backAt==null)ev.backAt=dt;
+  if(!inside)ev.backAt=null;
+  setSt("Déviation en cours, analyse "+Math.min(ev.win,Math.round(dt))+" / "+ev.win+" s");
+  if(dt>=ev.win||(ev.backAt!=null&&dt-ev.backAt>=10))finish(target);
+ }
+ paint();
+}
+
+function finish(target){
+ const P=ev.pts,d=P.map(p=>({t:p.t,d:p.d}));
+ const maxAbs=Math.max(...d.map(p=>Math.abs(p.d)));
+ const maxDev=d.find(p=>Math.abs(p.d)===maxAbs).d;
+ const noRet=!!ev.cut&&ev.backAt==null;
+ const returnTime=ev.backAt!=null?Math.round(ev.backAt):(ev.cut?Math.round(P[P.length-1].t):ev.win);
+ const avg=d.reduce((a,b)=>a+Math.abs(b.d),0)/Math.max(1,d.length);
+ const signedAvg=d.reduce((a,b)=>a+b.d,0)/Math.max(1,d.length);
+ let osc=0,prevSign=0;
+ d.forEach(p=>{if(Math.abs(p.d)>S.tol){const s=Math.sign(p.d);if(prevSign&&s!==prevSign)osc++;prevSign=s}});
+ const step=Math.max(1,Math.floor(d.length/70));
+ const e={
+  id:Date.now()+Math.random(),
+  session:sess?sess.id:0,
+  pid:S.pilot,
+  pname:S.pilot,
+  params:S.params.map(q=>({...q})),
+  thr:S.thr,
+  tol:S.tol,
+  win:ev.win,
+  note:S.note,
+  date:new Date().toLocaleString("fr-FR"),
+  wind:S.wind,
+  sea:S.sea,
+  demo:dm,
+  src:dm?"démo":(sess&&sess.src)||curSrc(),
+  noRet,
+  full:[],
+  target:Math.round(target),
+  maxDev:+maxDev.toFixed(1),
+  maxAbs:+maxAbs.toFixed(1),
+  return:returnTime,
+  avg:+avg.toFixed(1),
+  signedAvg:+signedAvg.toFixed(1),
+  osc,
+  curve:d.filter((_,i)=>i%step==0).map(p=>[+p.t.toFixed(1),+p.d.toFixed(1)]),
+  backAt:noRet?0:returnTime
+ };
+ S.events.push(e);save();ev=null;
+ $("#res").textContent="Déviation enregistrée : "+(e.maxDev>0?"+":"")+e.maxDev+"°, "+(e.noRet?"arrêté avant le retour":"retour en "+e.return+" s")+", écart moyen "+e.avg+"°, "+e.osc+" oscillation"+(e.osc>1?"s":"")+".";
+ renderResult();
+}
+
+$("#prep").onclick=()=>{
+ if(!navigator.geolocation){setSt("GPS indisponible sur cet appareil");return}
+ if(watch!=null){
+  navigator.geolocation.clearWatch(watch);watch=null;sess=null;ev=null;
+  try{wl&&wl.release()}catch(e){}
+  gpsState("bad","GPS arrêté");setSt("GPS arrêté");paint();return;
+ }
+ dm=false;ev=null;sess=null;setSt("GPS en préparation…");
+ watch=navigator.geolocation.watchPosition(p=>{
+  const c=p.coords,sog=(c.speed||0)*1.94384;
+  if(c.heading==null||isNaN(c.heading)){last={cog:null,sog};setSt("Pas de cap GPS, bateau à l’arrêt ?");paint();return}
+  feed(p.timestamp/1000,c.heading,sog);
+ },e=>{gpsState("bad","Erreur GPS");setSt("Erreur GPS : "+e.message)},{enableHighAccuracy:true,maximumAge:0});
+ try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{})}catch(e){}
+};
+
+$("#go").onclick=()=>{
+ if(watch==null){setSt("Préparez d’abord le GPS");return}
+ if(sess)return;
+ if(!capOk()){setSt("Attendez que le voyant soit vert");return}
+ dm=false;ev=null;sess={id:Date.now(),t0:performance.now(),samples:[],src:curSrc()};setSt("Essai démarré");
+};
+
+$("#stop").onclick=()=>{
+ if(sess){
+  if(ev){ev.cut=true;finish(ev.target)}
+  const dur=Math.round((performance.now()-sess.t0)/1000);
+  const samples=sess.samples.slice();
+  const avg=samples.length?samples.reduce((a,b)=>a+Math.abs(b.d),0)/samples.length:0;
+  const signedAvg=samples.length?samples.reduce((a,b)=>a+b.d,0)/samples.length:0;
+  const existing=S.events.filter(x=>x.session===sess.id);
+  if(existing.length){
+   existing.forEach((x,i)=>{x.dur=dur;x.sessAvg=+avg.toFixed(1);x.full=i===existing.length-1?samples:[]});
+  }else{
+   S.events.push({
+    id:Date.now(),
+    session:sess.id,
+    pid:S.pilot,
+    pname:S.pilot,
+    params:S.params.map(q=>({...q})),
+    thr:S.thr,
+    tol:S.tol,
+    note:S.note,
+    date:new Date().toLocaleString("fr-FR"),
+    wind:S.wind,
+    sea:S.sea,
+    demo:dm,
+    src:sess.src,
+    full:samples,
+    target:Math.round(parseNum(S.target)||0),
+    maxDev:0,
+    maxAbs:0,
+    return:0,
+    avg:+avg.toFixed(1),
+    signedAvg:+signedAvg.toFixed(1),
+    osc:0,
+    curve:[],
+    backAt:0,
+    dur,
+    sessAvg:+avg.toFixed(1)
+   });
+  }
+  save();
+ }
+ sess=null;ev=null;setSt("Essai terminé · GPS actif");renderResult();
+};
+
+$("#demo").onclick=()=>{
+ if(watch!=null){setSt("Arrêtez le GPS avant de lancer la démo");return}
+ const target=parseNum(S.target);
+ if(!Number.isFinite(target)){setSt("Indiquez d’abord le cap demandé");return}
+ const amp=Math.min(180,Math.max(S.thr+3,6));
+ if(amp<=S.thr){setSt("Le seuil doit être inférieur à 180°");return}
+ dm=true;ev=null;
+ sess={id:Date.now(),t0:performance.now(),samples:[]};
+ for(let t=0;t<=45;t++){
+  feed(t,norm(target+amp*Math.exp(-t/14)*Math.cos(t/4.5)),5.5);
+ }
+ if(ev)finish(target);
+ const existing=S.events.filter(x=>x.session===sess.id);
+ if(existing.length){
+  const samples=sess.samples.slice();
+  const avg=samples.reduce((a,b)=>a+Math.abs(b.d),0)/Math.max(1,samples.length);
+  existing.forEach(x=>{x.dur=45;x.sessAvg=+avg.toFixed(1);x.full=samples});
+  save();
+ }
+ sess=null;ev=null;dm=false;
+ setSt("Démo terminée");
+ document.querySelector('nav button[data-t="resultat"]').click();
+};
+
+/* Moteur d'analyse et tableau de réglages conseillés */
+function analyzeEvent(e){
+ const hasDev=e.curve&&e.curve.length>0;
+ const thr=e.thr||S.thr||3;
+ const tol=e.tol||S.tol||1;
+ const sea=parseInt(e.sea!=null?e.sea:S.sea,10)||0;
+ const wind=parseNum(e.wind);
+ const full=(e.full||[]).map(p=>Array.isArray(p)?{t:p[0],d:p[1]}:p);
+ const signedMean=e.signedAvg!=null?e.signedAvg:(full.length?full.reduce((a,b)=>a+b.d,0)/full.length:0);
+
+ const isOscillating=e.osc>=2;
+ const isOvershoot=hasDev&&e.maxAbs>thr*2.2;
+ const isSlowReturn=hasDev&&(e.return>=18||e.backAt>=(e.win||30));
+ const hasBias=Math.abs(signedMean)>=Math.max(1.2,tol*1.2);
+ const isRoughSea=sea>=3||(Number.isFinite(wind)&&wind>=18);
+
+ let diagLines=[];
+ if(!hasDev){
+  diagLines.push("Aucune déviation n’a dépassé le seuil de "+thr+"° sur cet essai (écart moyen "+e.avg+"°).");
+  if(hasBias)diagLines.push("Un léger biais persistant de "+(signedMean>0?"+":"")+signedMean.toFixed(1)+"° apparaît sur la durée.");
+  else diagLines.push("La tenue de cap est stable dans les conditions testées.");
+ }else{
+  if(isOscillating)diagLines.push("Oscillations marquées ("+e.osc+" inversions de bord) : le pilote sur-corrige ou manque d’amortissement.");
+  if(isOvershoot)diagLines.push("Déviation maximale élevée ("+(e.maxDev>0?"+":"")+e.maxDev+"° pour un seuil de "+thr+"°) : réponse initiale trop molle ou perturbation forte.");
+  if(isSlowReturn)diagLines.push("Retour lent dans la tolérance ("+e.return+" s) : manque de rappel proportionnel ou d’action intégrale.");
+  if(hasBias)diagLines.push("Décalage moyen orienté d’un côté ("+(signedMean>0?"+":"")+signedMean.toFixed(1)+"°) : dérive liée au vent ou à la gîte mal compensée.");
+  if(!isOscillating&&!isOvershoot&&!isSlowReturn&&!hasBias)diagLines.push("Déviation maîtrisée ("+(e.maxDev>0?"+":"")+e.maxDev+"°), retour propre en "+e.return+" s sans pompage.");
+ }
+
+ const storedParams=(e.params&&e.params.length?e.params:S.params);
+ const paramMap={};
+ storedParams.forEach(p=>{paramMap[p.n]=p.v});
+
+ const paramNames=TPL[e.pid]||storedParams.map(p=>p.n);
+ const rows=paramNames.map(name=>{
+  const rawVal=paramMap[name]!=null&&String(paramMap[name]).trim()!==""?String(paramMap[name]).trim():"—";
+  let advice="Maintenir";
+  let badge="badge";
+  let reason="Comportement cohérent sur cette courbe.";
+
+  if(name==="Gain de barre"||name==="Gain / P"||name==="P"){
+   if(isOscillating&&!isOvershoot){
+    advice="Diminuer légèrement";badge="badge warn";
+    reason=e.osc+" oscillations détectées : réduire le gain limite le pompage autour du cap.";
+   }else if((isOvershoot||isSlowReturn)&&!isOscillating){
+    advice="Augmenter modérément";badge="badge warn";
+    reason="Écart max "+e.maxAbs+"° et retour en "+e.return+" s sans oscillation : le pilote peut réagir plus franchement.";
+   }else if(isOscillating&&isOvershoot){
+    advice="Maintenir ou baisser un cran";badge="badge warn";
+    reason="Écart important suivi d’oscillations : privilégier d’abord l’amortissement (contre-barre / D).";
+   }
+  }else if(name==="Contre-barre"||name==="Amortissement / D"||name==="D"||name==="DD"){
+   if(isOscillating){
+    advice="Augmenter";badge="badge warn";
+    reason=e.osc+" inversions de signe : plus de contre-barre freine l’inertie du bateau à l’arrivée sur le cap.";
+   }else if(isSlowReturn&&e.osc===0){
+    advice="Diminuer légèrement";badge="badge warn";
+    reason="Retour lent ("+e.return+" s) sans aucun dépassement : la contre-barre freine peut-être trop tôt.";
+   }
+  }else if(name==="Autotrim"||name==="Intégrale / I"||name==="I"){
+   const simrad=/^Simrad/.test(e.pid)&&name==="Autotrim";
+   if(hasBias&&(e.src==="GPS"||e.src==="COG")){
+    advice="Vérifier avec le cap compas";badge="badge warn";
+    reason="Mesure sur la route fond : le décalage peut venir du courant ou de la dérive.";
+   }else if(hasBias&&simrad){
+    advice="Activer / Raccourcir la durée";badge="badge warn";
+    reason="Biais moyen de "+(signedMean>0?"+":"")+signedMean.toFixed(1)+"°. Sur Simrad, l’Autotrim est une durée : plus courte, elle corrige plus vite. Vérifiez dans le manuel.";
+   }else if(hasBias){
+    advice="Augmenter / Activer";badge="badge warn";
+    reason="Biais moyen de "+(signedMean>0?"+":"")+signedMean.toFixed(1)+"° : corrige l’écart permanent dû au vent ou à la dissymétrie.";
+   }else if(isOscillating&&e.osc>=3){
+    advice=simrad?"Allonger la durée":"Diminuer légèrement";badge="badge warn";
+    reason="Une action intégrale trop forte peut entretenir une oscillation lente.";
+   }
+  }else if(name==="Filtre état de mer"||name==="Niveau de réponse"){
+   if(isRoughSea&&isOscillating){
+    advice=name==="Filtre état de mer"?"Augmenter le filtrage":"Baisser d’un niveau";badge="badge warn";
+    reason="Conditions agitées ("+SEA_LABELS[sea]+") avec oscillations : éviter que le pilote ne chasse chaque vague.";
+   }else if(!isRoughSea&&isSlowReturn){
+    advice=name==="Filtre état de mer"?"Réduire le filtrage":"Monter d’un niveau";badge="badge warn";
+    reason="Mer calme ("+SEA_LABELS[sea]+") et retour lent ("+e.return+" s) : un filtrage trop fort retarde la correction.";
+   }
+  }else if(name==="Limite de barre"){
+   if(isOvershoot){
+    advice="Vérifier / Ouvrir si bridée";badge="badge warn";
+    reason="Déviation max de "+e.maxAbs+"° : vérifier que l’angle de barre max n’est pas trop restreint.";
+   }
+  }else if(name==="Vitesse de croisière"||name==="FF"){
+   if(isOvershoot||isSlowReturn){
+    advice="Vérifier la cohérence SOG";badge="badge warn";
+    reason="S’assurer que la vitesse paramétrée correspond à la vitesse réelle sur l’eau.";
+   }
+  }else if(name==="Taux de virage"){
+   reason="Impacte surtout les changements de cap, peu les écarts de tenue de route.";
+  }
+
+  return {name,current:rawVal,advice,badge,reason};
+ });
+
+ return {summary:diagLines.join(" "),rows};
+}
+
+/* résultat du pilote sélectionné */
+function renderResult(){
+ const k=S.pilot,e=S.events.filter(x=>x.pid==k).slice(-1)[0];
+ $("#rtitle").textContent=k;
+ if(!e){
+  $("#rinfo").textContent="Aucun résultat enregistré pour ce pilote. Lancez un essai ou la démo.";
+  $("#rmax").textContent="--";$("#rret").textContent="--";$("#ravg").textContent="--";
+  $("#rchart").innerHTML="";$("#rlg").innerHTML="";$("#rfull").innerHTML="";$("#rlgfull").innerHTML="";$("#revl").innerHTML="";
+  $("#diag-card").style.display="none";
+  return;
+ }
+ $("#rinfo").textContent=e.date+(e.wind?" · vent "+e.wind+" nd":"")+(e.sea!=null?" · "+SEA_LABELS[e.sea]:"")+" · cap demandé "+e.target+"°"+(e.demo?" · démo":"")+(e.dur?" · essai "+Math.floor(e.dur/60)+" min "+(e.dur%60)+" s":"")+(e.sessAvg!=null?" · écart moyen essai "+e.sessAvg+"°":"")+(e.note?" · "+e.note:"");
+ if(!e.curve||!e.curve.length){
+  $("#rmax").textContent="0°";$("#rret").textContent="--";$("#ravg").textContent=e.avg!=null?e.avg+"°":"--";
+  $("#rchart").innerHTML='<div class="mut">Aucune déviation au-delà du seuil pendant cet essai.</div>';$("#rlg").innerHTML="";
+ }else{
+  $("#rmax").textContent=(e.maxDev>0?"+":"")+e.maxDev+"°";$("#rret").textContent=e.noRet?"non revenu":e.return+" s";$("#ravg").textContent=e.avg+"°";
+  const WIN=e.win||30;$("#rwin").textContent="Dernière déviation — "+(WIN>=60?(WIN/60)+" min":WIN+" secondes");const W=340,H=180,pl=34,pb=20,cv=e.curve,tol=e.tol||S.tol||1;
+  const ym=Math.min(40,Math.max(6,...cv.map(p=>Math.abs(p[1])))),X=t=>pl+(W-pl-6)*t/WIN,Y=d=>8+(H-pb-8)*(.5-d/(2*ym));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Déviation par rapport au cap demandé en fonction du temps"><rect x="'+pl+'" y="'+Y(tol)+'" width="'+(W-pl-6)+'" height="'+(Y(-tol)-Y(tol))+'" fill="var(--ok)" opacity=".15"/><line x1="'+pl+'" x2="'+(W-6)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mut)" stroke-dasharray="3 3"/>';
+  [-ym,ym].forEach(v=>s+='<text x="'+(pl-4)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="var(--mut)">'+(v>0?"+":"")+Math.round(v)+'°</text>');
+  s+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="8" y2="'+(H-pb)+'" stroke="var(--ac2)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(X(0)+4)+'" y="16" font-size="9" fill="var(--ac2)">départ</text>';
+  if(e.backAt&&e.backAt<WIN)s+='<line x1="'+X(e.backAt)+'" x2="'+X(e.backAt)+'" y1="8" y2="'+(H-pb)+'" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(X(e.backAt)+4)+'" y="'+(H-pb-4)+'" font-size="9" fill="var(--ok)">retour</text>';
+  [0,.5,1].forEach(q=>{const t=WIN*q;s+='<text x="'+X(t)+'" y="'+(H-5)+'" text-anchor="middle" font-size="10" fill="var(--mut)">'+(Math.round(t*10)/10)+' s</text>'});
+  s+='<polyline fill="none" stroke="#d9531e" stroke-width="2" points="'+cv.map(p=>X(p[0]).toFixed(1)+","+Y(Math.max(-ym,Math.min(ym,p[1]))).toFixed(1)).join(" ")+'"/>';
+  $("#rchart").innerHTML=s+"</svg>";
+  $("#rlg").innerHTML="<span class='mut'>Déviation du pilote sélectionné, écart au cap demandé :</span><span><i style='background:#d9531e'></i>"+esc(k)+"</span>";
+ }
+
+ const full=(e.full||[]).map(p=>Array.isArray(p)?{t:p[0],d:p[1]}:p);const W2=340,H2=200,pl2=34,pb2=22,tol2=e.tol||S.tol||1;
+ if(!full.length){$("#rfull").innerHTML='<div class="mut">Aucune mesure enregistrée pour cet essai.</div>';$("#rlgfull").innerHTML=""}
+ else{
+  const dur=full[full.length-1].t||1;const ym2=Math.min(40,Math.max(6,...full.map(p=>Math.abs(p.d))));
+  const X2=t=>pl2+(W2-pl2-6)*t/dur,Y2=d=>8+(H2-pb2-8)*(.5-d/(2*ym2));
+  let s2='<svg viewBox="0 0 '+W2+' '+H2+'" width="100%" role="img" aria-label="Déviation pendant tout l’essai"><rect x="'+pl2+'" y="'+Y2(tol2)+'" width="'+(W2-pl2-6)+'" height="'+(Y2(-tol2)-Y2(tol2))+'" fill="var(--ok)" opacity=".15"/><line x1="'+pl2+'" x2="'+(W2-6)+'" y1="'+Y2(0)+'" y2="'+Y2(0)+'" stroke="var(--mut)" stroke-dasharray="3 3"/>';
+  [-ym2,ym2].forEach(v=>s2+='<text x="'+(pl2-4)+'" y="'+(Y2(v)+4)+'" text-anchor="end" font-size="10" fill="var(--mut)">'+(v>0?"+":"")+Math.round(v)+'°</text>');
+  const mins=dur/60;[0,.25,.5,.75,1].forEach(f=>s2+='<text x="'+X2(dur*f)+'" y="'+(H2-5)+'" text-anchor="middle" font-size="10" fill="var(--mut)">'+(mins*f).toFixed(mins<2?1:0)+' min</text>');
+  s2+='<polyline fill="none" stroke="#0a84ff" stroke-width="2" points="'+full.map(p=>X2(p.t).toFixed(1)+","+Y2(Math.max(-ym2,Math.min(ym2,p.d))).toFixed(1)).join(" ")+'"/>';
+  s2+='</svg>';
+  $("#rfull").innerHTML=s2;
+  $("#rlgfull").innerHTML="<span class='mut'>Toute la durée de l’essai, écart au cap demandé :</span><span><i style='background:#0a84ff'></i>"+esc(k)+"</span>";
+ }
+
+ /* Affichage diagnostic & tableau conseillé */
+ const diag=analyzeEvent(e);
+ $("#diag-card").style.display="block";
+ $("#diag-summary").textContent=diag.summary;
+ $("#diag-tbody").innerHTML=diag.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.current)}</td><td><span class="${r.badge}">${esc(r.advice)}</span></td><td>${esc(r.reason)}</td></tr>`).join("");
+
+ $("#revl").innerHTML=S.events.filter(x=>x.pid==k).slice().reverse().map(x=>'<div class="card"><div class="row"><b style="flex:1">'+esc(x.date)+'</b>'+(x.demo?'<span class="tag">démo</span>':"")+'<button class="x" data-ev="'+x.id+'">Supprimer</button></div><div class="mut" style="margin:0">Cap demandé '+x.target+'°</div><div>Déviation '+(x.maxDev>0?"+":"")+x.maxDev+'° · '+(x.noRet?'arrêté avant le retour':'retour en '+x.return+' s')+' · écart moyen '+x.avg+'°, max '+x.maxAbs+'° · '+x.osc+' oscillation'+(x.osc>1?"s":"")+'</div></div>').join("");
+}
+
+/* suppression des résultats */
+$("#revl").addEventListener("click",e=>{
+ const id=e.target.dataset.ev;if(!id)return;
+ S.events=S.events.filter(x=>String(x.id)!=id);save();renderResult();
+});
+$("#newtest").onclick=()=>{
+ if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}
+ try{wl&&wl.release()}catch(e){}
+ ev=null;sess=null;setSt("Nouvel essai prêt");paint();
+ document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("on"));
+ document.querySelector('nav button[data-t="ess"]').classList.add("on");
+ document.getElementById("ess").classList.add("on");
+};
+$("#clear").onclick=()=>{
+ if(confirm("Effacer tous les résultats enregistrés ?")){
+  S.events=[];save();renderResult();
+ }
+};
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.tab").forEach(e=>e.classList.remove("on"));b.classList.add("on");$("#"+b.dataset.t).classList.add("on");if(b.dataset.t=="resultat")renderResult()});
+
+S.profiles=Array.isArray(S.profiles)?S.profiles:[];
+const redraw=()=>{
+ const s=$("#profiles");s.replaceChildren(new Option("Choisir un réglage", ""));
+ S.profiles.forEach((p,i)=>s.add(new Option(p.name.indexOf(p.pilot)>=0?p.name:p.name+" · "+p.pilot,String(i))));
+};
+$("#store").onclick=()=>{
+ const name=$("#memo").value.trim();if(!name){$("#msg").textContent="Indiquez un nom.";return}
+ const p={name,pilot:S.pilot,params:S.params.map(q=>({...q}))};
+ let i=S.profiles.findIndex(q=>q.name===name&&q.pilot===S.pilot);
+ if(i<0){i=S.profiles.length;S.profiles.push(p)}else{if(!confirm("Remplacer ce réglage enregistré ?"))return;S.profiles[i]=p}
+ save();redraw();$("#profiles").value=String(i);$("#msg").textContent="Réglage enregistré.";
+};
+$("#load").onclick=()=>{
+ const p=S.profiles[$("#profiles").value];if(!p)return;
+ S.pilot=p.pilot;S.params=p.params.map(q=>({...q}));$("#memo").value=p.name;save();renderSet();renderResult();$("#msg").textContent="Réglage chargé.";
+};
+$("#drop").onclick=()=>{
+ const i=$("#profiles").value;if(i===""||!confirm("Supprimer ce mémo ? Les essais sont conservés."))return;
+ S.profiles.splice(Number(i),1);save();redraw();$("#msg").textContent="Mémo supprimé.";
+};
+redraw();renderSet();paint();
+</script>
+<script>
+/* ===== Source GPS / NMEA, cap du bateau, profil corrigé et comparaison ===== */
+(function(){
+ const FACT={"Simrad AC12 HI":{"Gain de barre":"0.50","Contre-barre":"1.40","Rate limit":"6.0","Autotrim":"40"},"Simrad AC12 LO":{"Gain de barre":"0.35","Contre-barre":"1.00","Rate limit":"6.0","Autotrim":"40"}};
+ if(!S.acSplit){
+  S.profiles=S.profiles.filter(p=>!(p.pilot==="Simrad AC12"&&Array.isArray(p.params)&&p.params.every(q=>!String(q.v).trim())));
+  S.profiles.forEach(p=>{if(p.pilot==="Simrad AC12")p.pilot="Simrad AC12 HI"});
+  (S.events||[]).forEach(x=>{if(x.pid==="Simrad AC12")x.pid="Simrad AC12 HI"});
+  if(S.pilot==="Simrad AC12"){S.pilot="Simrad AC12 HI";S.params=[]}
+  if(/^Simrad AC12\|/.test(S.selA||""))S.selA="";
+  S.acSplit=true;save();
+ }
+ if(!S.nameFix){
+  S.profiles.forEach(p=>{
+   if(!p.corr&&/^\s*essai\s*$/i.test(p.name||"")&&!S.profiles.some(q=>q!==p&&!q.corr&&q.pilot===p.pilot&&q.name===p.pilot)){
+    const old=p.name;p.name=p.pilot;
+    S.profiles.forEach(c=>{if(c.corr&&c.pilot===p.pilot&&c.of===old){c.of=p.name;c.name=p.name+" (corrigé)"}});
+    if(S.selA===p.pilot+"|"+old)S.selA=p.pilot+"|"+p.name;
+   }});
+  S.nameFix=true;save();
+ }
+ if(!TPL[S.pilot]){S.pilot="Simrad AC12 HI";S.params=[]}
+ if(!S.seeded){["Simrad AC12 HI","Simrad AC12 LO","Simrad AC42","Simrad NAC-3","Raymarine"].forEach(n=>{if(!S.profiles.some(p=>p.pilot===n&&!p.corr&&p.name===n))S.profiles.push({name:n,pilot:n,params:TPL[n].map(x=>({n:x,v:(FACT[n]||{})[x]||""}))})});S.seeded=true;save()}
+ ["Simrad AC12 HI","Simrad AC12 LO"].forEach(n=>{if(!S.profiles.some(p=>p.pilot===n&&!p.corr))S.profiles.push({name:n,pilot:n,params:TPL[n].map(x=>({n:x,v:FACT[n][x]}))})});save();
+ S.profiles.forEach(p=>{const t=TPL[p.pilot];if(t&&Array.isArray(p.params)&&p.params.every(q=>!String(q.v).trim()))p.params=t.map(n=>{const o=p.params.find(q=>q.n===n);return{n,v:o?o.v:""}})});save();
+ renderSet();
+ S.src=S.src==="nmea"?"nmea":"gps";
+ S.nmea=Object.assign({ip:"255.255.255.255",port:"10110",proto:"udp"},S.nmea||{});
+ if(typeof S.selA!=="string")S.selA="";
+ const sw=$("#srcsw"),info=$("#srcinfo"),nb=$("#nmea-box"),lbl=$("#prep-lbl");
+ const ip=$("#nmea-ip"),pt=$("#nmea-port"),pr=$("#nmea-proto"),st=$("#nmea-status");
+ ip.value=S.nmea.ip;pt.value=S.nmea.port;pr.value=S.nmea.proto;
+ const keep=()=>{S.nmea={ip:ip.value.trim(),port:pt.value.trim(),proto:pr.value};save()};
+ [ip,pt,pr].forEach(x=>x.addEventListener("change",keep));
+ const plug=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NmeaNet;
+
+ function paintSrc(){
+  sw.querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.s===S.src);b.disabled=!!sess});
+  nb.style.display=S.src==="nmea"?"block":"none";
+  info.textContent=S.src==="nmea"?"Le cap du bateau (HDT, HDG, HDM, sinon COG) alimente l’essai. Touchez « Connecter » ci-dessous.":"Le GPS du téléphone démarre à l’ouverture de l’onglet Essai.";
+  lbl.textContent=S.src==="nmea"?"NMEA on":"GPS on";
+ }
+ function setSrc(v){
+  if(sess||v===S.src)return;
+  if(watch!=null&&watch!==-1){try{navigator.geolocation.clearWatch(watch)}catch(e){}try{wl&&wl.release()}catch(e){}}
+  stopNmea();watch=null;last=null;ev=null;S.src=v;save();
+  setSt(v==="nmea"?"Source : NMEA":"Source : GPS téléphone");paintSrc();paint();
+ }
+ sw.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSrc(b.dataset.s)});
+
+ const say=t=>{st.textContent="Statut : "+t};
+ let on=false,buf="",seen={},sog=null,sogT=0,sent=0,retry=0,recu=0,total=0,lignes=[],boat=null;
+ const mon=document.createElement("div");
+ mon.style.cssText="margin-top:10px;border:1px solid var(--bd);border-radius:12px;padding:10px";
+ mon.innerHTML='<div style="display:flex;align-items:center;gap:10px"><span class="dot" id="mon-dot"></span><b id="mon-etat" style="font-size:14px">Flux NMEA : rien reçu</b></div><pre id="mon-trames" style="margin:8px 0 0;font-size:11px;line-height:1.4;overflow-x:auto;color:var(--mut)"></pre>';
+ st.insertAdjacentElement("afterend",mon);
+ function connect(){
+  clearTimeout(retry);keep();buf="";seen={};sog=null;recu=0;total=0;lignes=[];nmeaSrc="";
+  const P=plug(),host=ip.value.trim(),port=parseInt(pt.value,10)||10110,proto=pr.value;
+  if(!P){say("NMEA disponible seulement dans l’APK");return}
+  if(proto==="tcp"&&(!host||host==="255.255.255.255")){say("en TCP, saisissez l’adresse IP de l’appareil qui émet");return}
+  on=true;say("connexion "+proto.toUpperCase()+" "+host+":"+port);
+  P.start({proto,host,port}).catch(e=>say("erreur – "+(e.message||e)));
+ }
+ function stopNmea(){on=false;clearTimeout(retry);const P=plug();if(P)P.stop().catch(()=>{});say("déconnecté")}
+ $("#nmea-connect").onclick=()=>{
+  if(watch!=null&&watch!==-1){try{navigator.geolocation.clearWatch(watch)}catch(e){}}
+  watch=-1;dm=false;ev=null;sess=null;last=null;connect();paint();
+ };
+ $("#nmea-disconnect").onclick=()=>{if(watch===-1){watch=null;sess=null;ev=null;last=null}stopNmea();paint()};
+
+ /* lecture des trames */
+ const num=x=>{if(x==null||x.trim()==="")return null;const v=Number(x);return isFinite(v)?v:null};
+ const chk=l=>{const i=l.indexOf("$");if(i<0)return null;l=l.slice(i).trim();const k=l.lastIndexOf("*");
+  if(k<0)return l.slice(1).split(",");let c=0;for(let j=1;j<k;j++)c^=l.charCodeAt(j);
+  return c===parseInt(l.substr(k+1,2),16)?l.slice(1,k).split(","):null};
+ function sentence(l){
+  const f=chk(l);if(!f)return;const id=f[0].slice(-3),now=Date.now();
+  if(id==="HSC"){const t=num(f[1]),m=num(f[3]);if(t!=null)boat={v:norm(t),ref:"vrai",t:now};else if(m!=null)boat={v:norm(m),ref:"mag.",t:now};return}
+  if(id==="APB"){const v=num(f[13]);if(v!=null)boat={v:norm(v),ref:f[14]==="T"?"vrai":"mag.",t:now};return}
+  let v=null,src=null;
+  if(id==="HDT"){v=num(f[1]);src="HDT"}
+  else if(id==="HDG"){v=num(f[1]);src="HDG";const d=num(f[2]);if(v!=null&&d!=null)v+=f[3]==="W"?-d:d}
+  else if(id==="HDM"){v=num(f[1]);src="HDM"}
+  else if(id==="RMC"){if(f[2]!=="A")return;const s=num(f[7]);if(s!=null){sog=s;sogT=now}v=num(f[8]);src="COG"}
+  else if(id==="VTG"){const s=num(f[5]);if(s!=null){sog=s;sogT=now}v=num(f[1]);src="COG"}
+  if(v==null)return;
+  seen[src]=now;
+  const best=sess?sess.src:["HDT","HDG","HDM","COG"].find(s=>seen[s]&&now-seen[s]<3000);
+  if(src!==best||S.src!=="nmea"||watch!==-1||now-sent<950)return;
+  sent=now;nmeaSrc=src;
+  const s=sog!=null&&now-sogT<5000?sog:null;
+  feed(now/1000,norm(v),s);
+  if(last)last.at=now;
+ }
+ window.nmeaFeed=t=>String(t).split(/\r?\n|\r/).forEach(l=>{l=l.trim();if(!l)return;recu=Date.now();total++;lignes=lignes.concat(l.slice(0,90)).slice(-5);sentence(l)});
+ const P0=plug();
+ if(P0&&P0.addListener){
+  P0.addListener("data",e=>{buf+=e.text+(e.whole?"\n":"");const L=buf.split(/\r?\n|\r/);buf=L.pop().slice(-512);L.forEach(window.nmeaFeed)});
+  P0.addListener("state",()=>say("port ouvert, en attente de trames"));
+  P0.addListener("error",e=>{say(e.message+" – nouvel essai dans 5 s");if(on)retry=setTimeout(connect,5000)});
+ }
+ setInterval(()=>{
+  const vif=on&&recu&&Date.now()-recu<3000,cap=vif&&Object.values(seen).some(t=>Date.now()-t<3000);
+  $("#mon-dot").className="dot "+(cap?"ok":vif?"warn":on?"bad":"");
+  $("#mon-etat").textContent="Flux NMEA : "+(cap?"reçu, cap présent":vif?"reçu, mais aucun cap lisible":!recu?"rien reçu":"arrêté")+(total?" · "+total+(total>1?" trames":" trame"):"");
+  $("#mon-trames").textContent=lignes.join("\n");
+  if(watch===-1&&last&&last.at&&Date.now()-last.at>3000){last=null;paint()}
+ },500);
+
+ /* bouton GPS on / NMEA on */
+ const prep=$("#prep"),origPrep=prep.onclick;
+ prep.onclick=function(){
+  if(S.src!=="nmea")return origPrep.call(this);
+  if(watch!=null){watch=null;sess=null;ev=null;last=null;stopNmea();gpsState("bad","NMEA arrêté");setSt("NMEA arrêté");paint();return}
+  dm=false;ev=null;sess=null;last=null;watch=-1;setSt("En attente des trames NMEA…");connect();paint();
+ };
+ let auto=false;
+ document.querySelector('nav button[data-t="ess"]').addEventListener("click",()=>{if(auto||watch!=null||sess)return;auto=true;setTimeout(()=>prep.click(),150)});
+
+ /* affichage */
+ const sigP=a=>JSON.stringify((a||[]).map(q=>[q.n,String(q.v==null?"":q.v).trim()]));
+ const _paint=paint;
+ paint=function(){
+  _paint();
+  const n=S.src==="nmea";
+  if(n){const t=$("#gpstxt");t.textContent=t.textContent.replace("GPS","NMEA");const q=$("#st");q.textContent=q.textContent.replace("GPS actif","NMEA actif")}
+  $("#srcmode").textContent="Source : "+(n?"NMEA":"GPS téléphone");
+  $("#cog").previousElementSibling.textContent=n?"Cap "+(nmeaSrc||"NMEA"):"Cap GPS";
+  const m=S.profiles.find(p=>p.pilot===S.pilot&&sigP(p.params)===sigP(S.params));
+  $("#testtag").textContent=m?m.name:"réglages en cours";
+ };
+
+ /* cap demandé : copier le cap du bateau */
+ const tg=$("#target"),cb=document.createElement("div");cb.className="cap-box";
+ cb.innerHTML='<div id="cap-txt" style="margin:0 0 6px"></div><button type="button" id="cap-use">Copier dans « Cap demandé »</button>';
+ tg.closest(".row").insertAdjacentElement("afterend",cb);
+ const ct=$("#cap-txt"),cu=$("#cap-use");
+ const capVal=()=>{
+  if(S.src==="nmea"){if(boat&&Date.now()-boat.t<10000)return{c:Math.round(boat.v),ref:"consigne du pilote, "+boat.ref};if(!last||last.cog==null)return{why:"pas encore reçu"};if(!capOk())return{why:"avancez pour avoir un cap fiable"};return{c:Math.round(last.cog),ref:nmeaSrc}}
+  if(!last||last.cog==null)return{why:"pas encore de cap"};
+  if(last.sog<1.5)return{why:"avancez pour avoir un cap fiable"};
+  return{c:Math.round(last.cog)};
+ };
+ const capUpd=()=>{
+  const r=capVal(),n=S.src==="nmea";
+  ct.textContent=(n?"⛵ Cap du bateau : ":"🧭 Cap actuel du bateau (GPS) : ")+(r.c!=null?r.c+"°"+(r.ref?" ("+r.ref+")":""):r.why);
+  const ok=r.c!=null&&!sess;cu.disabled=!ok;cu.style.opacity=ok?"1":".45";
+ };
+ cu.onclick=()=>{const r=capVal();if(r.c==null||sess)return;tg.value=String(r.c);tg.dispatchEvent(new Event("input",{bubbles:true}));cu.textContent="✓ Copié : "+r.c+"°";setTimeout(()=>{cu.textContent="Copier dans « Cap demandé »"},2000)};
+ setInterval(()=>{capUpd();paintSrc()},500);
+
+ /* ===== Réglages : profil à tester / version corrigée ===== */
+ const set=$("#set"),adv=document.createElement("details");adv.className="card";
+ adv.innerHTML='<summary style="cursor:pointer;font-weight:800">⚙ Options avancées (type de pilote, saisie des valeurs, enregistrer)</summary>';
+ if(set.firstElementChild&&set.firstElementChild.tagName==="P")set.firstElementChild.remove();
+ while(set.firstChild)adv.appendChild(set.firstChild);
+ const flow=document.createElement("div");
+ flow.innerHTML='<p class="mut">1) Choisissez le profil à tester. 2) Créez une version corrigée sans toucher à l’original. 3) Testez, puis comparez ancien et nouveau.</p>'+
+  '<div class="card"><div style="font-size:16px;font-weight:800;margin:0 0 8px">1 · Profil à tester</div><select id="ptest"></select><div id="pvals"></div><div id="pnone"></div></div>'+
+  '<div class="card"><div style="font-size:16px;font-weight:800;margin:0 0 8px">2 · Version corrigée</div><div id="pcorr"></div></div>'+
+  '<div class="card" id="cmp-card" style="display:none"><div style="font-size:16px;font-weight:800;margin:0 0 8px">Ancien / nouveau</div><div class="sc"><table><thead><tr><th>Paramètre</th><th>Ancien</th><th>Corrigé</th><th>Écart</th></tr></thead><tbody id="cmp-p"></tbody></table></div><div style="font-size:14px;font-weight:800;margin:14px 0 6px">Résultats des essais</div><div class="sc"><table><thead><tr><th></th><th>Ancien</th><th>Corrigé</th></tr></thead><tbody id="cmp-r"></tbody></table></div></div>';
+ set.appendChild(flow);set.appendChild(adv);
+
+ const key=p=>p.pilot+"|"+p.name;
+ const curA=()=>S.profiles.find(p=>!p.corr&&key(p)===S.selA)||null;
+ const curC=a=>a?S.profiles.find(p=>p.corr&&p.of===a.name&&p.pilot===a.pilot)||null:null;
+ const cp=a=>a.map(q=>({...q}));
+ const goTab=t=>document.querySelector('nav button[data-t="'+t+'"]').click();
+
+ function renderBlocks(){
+  const sel=$("#ptest"),list=S.profiles.filter(p=>!p.corr&&TPL[p.pilot]);
+  sel.innerHTML='<option value="">— Choisir un pilote / profil —</option>'+list.map(p=>'<option value="'+esc(key(p))+'">'+esc(p.name===p.pilot?p.name:p.name+' · '+p.pilot)+'</option>').join("");
+  const A=curA();sel.value=A?S.selA:"";
+  $("#pvals").innerHTML=A?'<details style="margin-top:8px"'+(A.params.every(q=>!String(q.v).trim())?" open":"")+'><summary style="cursor:pointer;font-weight:700;font-size:14px">Valeurs actuelles du pilote</summary><p class="mut" style="margin:6px 0;font-size:12px">Notez ici les réglages actuels de ce pilote : ils servent d’« ancien » dans la comparaison.</p>'+A.params.map((q,j)=>'<div class="prm"><div class="mut" style="margin:0;font-size:13px">'+esc(q.n)+'</div><input class="pv" data-a="'+j+'" value="'+esc(q.v)+'" inputmode="decimal" placeholder="Valeur actuelle"></div>').join("")+'</details>':"";
+  $("#pnone").innerHTML=A?"":'<button id="psaveCur" style="margin-top:8px">Enregistrer les réglages en cours comme profil</button>';
+  const C=curC(A),box=$("#pcorr");
+  if(!A){box.innerHTML='<p class="mut" style="margin:0">Choisissez d’abord un profil à tester.</p>';$("#cmp-card").style.display="none";return}
+  if(!C){box.innerHTML='<p class="mut" style="margin:0 0 8px">Votre profil d’origine ne sera pas modifié : la version corrigée est une copie.</p><button class="pri" id="mkc" style="width:100%">Créer la version corrigée</button>';$("#cmp-card").style.display="none";return}
+  box.innerHTML=C.params.map((q,j)=>'<div class="prm"><div class="mut" style="margin:0;font-size:13px">'+esc(q.n)+'</div><input class="pv" data-k="'+j+'" value="'+esc(q.v)+'" inputmode="decimal" placeholder="Valeur corrigée"></div>').join("")+
+   '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button id="cmpbtn" style="flex:1 1 100%">Voir ancien / nouveau</button><button id="tstA" style="flex:1 1 46%">Tester l’ancien</button><button class="pri" id="tstC" style="flex:1 1 46%">Tester la version corrigée</button><button class="x" id="delC" style="flex:1 1 100%">Effacer la version corrigée</button></div>';
+  if($("#cmp-card").style.display!=="none")renderCmp();
+ }
+ function lastEv(pilot,params){const s=sigP(params);return S.events.filter(x=>x.pid===pilot&&sigP(x.params)===s).slice(-1)[0]||null}
+ function renderCmp(){
+  const A=curA(),C=curC(A);if(!A||!C)return;
+  $("#cmp-p").innerHTML=A.params.map(q=>{
+   const b=(C.params.find(z=>z.n===q.n)||{}).v,a=q.v,x=parseNum(a),y=parseNum(b);
+   const same=String(a).trim()===String(b).trim();
+   const d=same?"=":(Number.isFinite(x)&&Number.isFinite(y)?((y-x)>0?"+":"")+(Math.round((y-x)*1000)/1000):"modifié");
+   return '<tr><td>'+esc(q.n)+'</td><td>'+esc(String(a).trim()||"—")+'</td><td'+(same?"":' class="chg"')+'>'+esc(String(b).trim()||"—")+'</td><td'+(same?"":' class="chg"')+'>'+esc(d)+'</td></tr>'}).join("");
+  const ea=lastEv(A.pilot,A.params),ec=lastEv(C.pilot,C.params);
+  const v=(e,f)=>!e?"pas d’essai":(e.curve&&e.curve.length?f(e):"aucune déviation");
+  const rows=[["Dernier essai",e=>e.date],["Déviation max",e=>e.maxAbs+"°"],["Retour",e=>e.return+" s"],["Écart moyen",e=>e.avg+"°"],["Oscillations",e=>String(e.osc)]];
+  $("#cmp-r").innerHTML=rows.map((r,i)=>'<tr><td>'+r[0]+'</td><td>'+esc(i===0?(ea?ea.date:"pas d’essai"):v(ea,r[1]))+'</td><td>'+esc(i===0?(ec?ec.date:"pas d’essai"):v(ec,r[1]))+'</td></tr>').join("");
+ }
+ $("#ptest").addEventListener("change",e=>{
+  S.selA=e.target.value;const A=curA();
+  if(A){S.pilot=A.pilot;S.params=cp(A.params);renderSet()}
+  save();renderBlocks();paint();
+ });
+ flow.addEventListener("click",e=>{
+  const id=(e.target.closest("button")||{}).id;if(!id)return;
+  const A=curA(),C=curC(A);
+  if(id==="psaveCur"){
+   const name=S.pilot+" – "+new Date().toLocaleDateString("fr-FR");
+   let i=S.profiles.findIndex(p=>!p.corr&&p.name===name&&p.pilot===S.pilot);
+   const p={name,pilot:S.pilot,params:cp(S.params)};
+   if(i<0)S.profiles.push(p);else S.profiles[i]=p;
+   S.selA=key(p);save();redraw();renderBlocks();
+  }else if(id==="mkc"&&A&&!C){
+   S.profiles.push({name:A.name+" (corrigé)",pilot:A.pilot,params:cp(A.params),corr:true,of:A.name});save();redraw();renderBlocks();
+  }else if(id==="cmpbtn"){
+   const c=$("#cmp-card");c.style.display=c.style.display==="none"?"block":"none";if(c.style.display==="block"){renderCmp();c.scrollIntoView({behavior:"smooth",block:"start"})}
+  }else if((id==="tstA"&&A)||(id==="tstC"&&C)){
+   const p=id==="tstC"?C:A;S.pilot=p.pilot;S.params=cp(p.params);save();renderSet();paint();goTab("ess");
+  }else if(id==="delC"&&C){
+   if(!confirm("Effacer la version corrigée ? Le profil d’origine reste intact."))return;
+   S.profiles.splice(S.profiles.indexOf(C),1);save();redraw();renderBlocks();
+  }
+ });
+ flow.addEventListener("input",e=>{
+  const a=e.target.dataset&&e.target.dataset.a;
+  if(a!==undefined){const A=curA();if(A){A.params[+a].v=e.target.value;if(S.pilot===A.pilot){S.params=cp(A.params);renderSet()}save();if($("#cmp-card").style.display!=="none")renderCmp()}return}
+  const k=e.target.dataset&&e.target.dataset.k;if(k===undefined)return;
+  const C=curC(curA());if(!C)return;C.params[+k].v=e.target.value;save();
+  if($("#cmp-card").style.display!=="none")renderCmp();
+ });
+ ["store","load","drop"].forEach(i=>$("#"+i).addEventListener("click",()=>setTimeout(renderBlocks,60)));
+ document.querySelector('nav button[data-t="set"]').addEventListener("click",renderBlocks);
+ renderBlocks();paintSrc();capUpd();paint();
+})();
+</script>
+
+<script>
+/* ===== Résultat : comparer les mesures de deux profils ===== */
+(function(){
+ const res=$("#resultat"),sigP=a=>JSON.stringify((a||[]).map(q=>[q.n,String(q.v==null?"":q.v).trim()]));
+ const key=p=>p.pilot+"|"+p.name;
+ const card=document.createElement("div");card.className="card";card.id="rcmp";
+ card.innerHTML='<div style="font-size:16px;font-weight:800;margin:0 0 4px">Comparer les mesures</div><p class="mut" style="margin:0 0 8px;font-size:12px">Choisissez deux profils : le tableau et la courbe comparent leur dernier essai. Vert = meilleur résultat (plus bas).</p>'+
+  '<label for="rc-a">Profil testé</label><select id="rc-a"></select><label for="rc-b" style="margin-top:8px;display:block">Profil corrigé</label><select id="rc-b"></select>'+
+  '<div class="sc" style="margin-top:10px"><table><thead><tr><th>Mesure</th><th id="rc-ha">Testé</th><th id="rc-hb">Corrigé</th><th>Écart</th></tr></thead><tbody id="rc-body"></tbody></table></div>'+
+  '<div id="rc-chart" style="margin-top:10px"></div><div class="lg" id="rc-lg"></div><button class="pri" id="rc-test" style="display:none;width:100%;margin-top:10px"></button><p class="mut" id="rc-note" style="font-size:12px;margin:8px 0 0"></p>';
+ res.insertBefore(card,res.firstChild);
+ const ev=p=>{const s=sigP(p.params);return S.events.filter(x=>x.pid===p.pilot&&sigP(x.params)===s).slice(-1)[0]||null};
+ const find=k=>S.profiles.find(p=>key(p)===k)||null;
+ function fill(el,sel){el.innerHTML=S.profiles.filter(p=>TPL[p.pilot]).map(p=>'<option value="'+esc(key(p))+'">'+esc(p.name)+'</option>').join("");if(find(sel))el.value=sel}
+ function render(){
+  const list=S.profiles.filter(p=>TPL[p.pilot]);
+  if(list.length<1){$("#rc-body").innerHTML="";$("#rc-chart").innerHTML="";return}
+  const A0=S.profiles.find(p=>!p.corr&&key(p)===S.selA);
+  const C0=A0?S.profiles.find(p=>p.corr&&p.of===A0.name&&p.pilot===A0.pilot):null;
+  if(!S.rcManual&&A0){S.rcA=key(A0);if(C0)S.rcB=key(C0)}
+  if(!find(S.rcA))S.rcA=A0?key(A0):key(list[0]);
+  if(!find(S.rcB))S.rcB=C0?key(C0):(key(list.find(p=>key(p)!==S.rcA)||list[0]));
+  fill($("#rc-a"),S.rcA);fill($("#rc-b"),S.rcB);
+  const A=find(S.rcA),B=find(S.rcB),ea=ev(A),eb=ev(B);
+  $("#rc-ha").textContent=A.name;$("#rc-hb").textContent=B.name;
+  const has=e=>e&&e.curve&&e.curve.length;
+  const rows=[["Déviation max","maxAbs","°"],["Retour","return"," s"],["Écart moyen","avg","°"],["Oscillations","osc",""]];
+  $("#rc-body").innerHTML=rows.map(([l,f,u])=>{
+   const x=!ea?"—":(has(ea)||f==="avg"?ea[f]:0),y=!eb?"—":(has(eb)||f==="avg"?eb[f]:0);
+   const nx=typeof x==="number",ny=typeof y==="number";
+   const d=nx&&ny?(y-x===0?"=":((y-x>0?"+":"")+(+(y-x).toFixed(1)))):"—";
+   const cl=nx&&ny&&y<x?' class="best"':"",cl2=nx&&ny&&x<y?' class="best"':"";
+   return '<tr><td><b>'+l+'</b></td><td'+cl2+'>'+(nx?x+u:(ea?"—":"pas d’essai"))+'</td><td'+cl+'>'+(ny?y+u:(eb?"—":"pas d’essai"))+'</td><td>'+d+'</td></tr>'}).join("")+
+   '<tr><td><b>Date</b></td><td>'+esc(ea?ea.date:"pas d’essai")+'</td><td>'+esc(eb?eb.date:"pas d’essai")+'</td><td></td></tr>';
+  const W=340,H=190,pl=34,pb=20,ca=has(ea)?ea.curve:null,cb=has(eb)?eb.curve:null;
+  if(!ca&&!cb){$("#rc-chart").innerHTML='<div class="mut">Pas de courbe de déviation à comparer : lancez un essai avec chacun de ces profils.</div>';$("#rc-lg").innerHTML=""}
+  else{
+   const WIN=Math.max(ca?ea.win||30:0,cb?eb.win||30:0);
+   const ym=Math.min(40,Math.max(6,...[].concat(ca||[],cb||[]).map(p=>Math.abs(p[1]))));
+   const tol=(ea&&ea.tol)||(eb&&eb.tol)||S.tol||1;
+   const X=t=>pl+(W-pl-6)*t/WIN,Y=d=>8+(H-pb-8)*(.5-d/(2*ym));
+   let g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Comparaison des déviations"><rect x="'+pl+'" y="'+Y(tol)+'" width="'+(W-pl-6)+'" height="'+(Y(-tol)-Y(tol))+'" fill="var(--ok)" opacity=".15"/><line x1="'+pl+'" x2="'+(W-6)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mut)" stroke-dasharray="3 3"/>';
+   [-ym,ym].forEach(v=>g+='<text x="'+(pl-4)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="var(--mut)">'+(v>0?"+":"")+Math.round(v)+'°</text>');
+   [0,.5,1].forEach(f=>g+='<text x="'+X(WIN*f)+'" y="'+(H-5)+'" text-anchor="middle" font-size="10" fill="var(--mut)">'+(Math.round(WIN*f*10)/10)+' s</text>');
+   const pl2=(c,col)=>c?'<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+c.map(p=>X(p[0]).toFixed(1)+","+Y(Math.max(-ym,Math.min(ym,p[1]))).toFixed(1)).join(" ")+'"/>':"";
+   $("#rc-chart").innerHTML=g+pl2(ca,"#d9531e")+pl2(cb,"#0a84ff")+"</svg>";
+   $("#rc-lg").innerHTML='<span><i style="background:#d9531e"></i>'+esc(A.name)+(ca?"":" (aucune déviation)")+'</span><span><i style="background:#0a84ff"></i>'+esc(B.name)+(cb?"":" (aucune déviation)")+'</span>';
+  }
+  const need=!eb?B:(!ea?A:null);window.__rcNeed=need;
+  const rb=$("#rc-test");rb.style.display=need?"block":"none";if(need)rb.textContent="Faire un essai avec « "+need.name+" »";
+  $("#rc-note").textContent=(ea&&eb?"":"Un des deux profils n’a pas encore d’essai : lancez un essai avec ce profil actif. ")+"Les essais sont rattachés à un profil par ses valeurs de réglage.";
+  save();
+ }
+ $("#rc-test").onclick=()=>{const p=window.__rcNeed;if(!p)return;S.pilot=p.pilot;S.params=p.params.map(q=>({...q}));save();renderSet();paint();document.querySelector('nav button[data-t="ess"]').click()};
+ $("#rc-a").addEventListener("change",e=>{S.rcA=e.target.value;S.rcManual=true;render()});
+ $("#rc-b").addEventListener("change",e=>{S.rcB=e.target.value;S.rcManual=true;render()});
+ const _r=renderResult;
+ renderResult=function(){_r();
+  const e=S.events.filter(x=>x.pid==S.pilot).slice(-1)[0];
+  if(e){const m=S.profiles.find(p=>p.pilot===e.pid&&sigP(p.params)===sigP(e.params));
+   $("#rtitle").textContent=m&&m.name!==S.pilot?S.pilot+" · "+m.name:S.pilot;
+   $("#rinfo").textContent=$("#rinfo").textContent+" · "+(e.params||[]).map(q=>q.n+" "+(String(q.v).trim()||"—")).join(" · ")}
+  render()};
+ render();
+})();
+</script>
+
+<script>
+/* La démo coupe d'elle-même le GPS / NMEA en cours (hors essai) */
+(function(){
+ const b=$("#demo"),d0=b.onclick;
+ b.onclick=function(){
+  if(watch!=null&&!sess){
+   if(watch!==-1){try{navigator.geolocation.clearWatch(watch)}catch(e){}}
+   try{wl&&wl.release()}catch(e){}
+   watch=null;last=null;ev=null;paint();
+  }
+  return d0.call(this);
+ };
+})();
+</script>
+
+<script>
+/* ===== Résultat : profil testé / profil corrigé (proposition d'après l'essai) ===== */
+(function(){
+ const sigP=a=>JSON.stringify((a||[]).map(q=>[q.n,String(q.v==null?"":q.v).trim()]));
+ const key=p=>p.pilot+"|"+p.name,cp=a=>a.map(q=>({...q}));
+ const anchor=$("#revl").previousElementSibling;
+ const card=document.createElement("div");card.className="card";card.id="rprop";card.style.display="none";
+ card.innerHTML='<div style="font-size:15px;font-weight:800;margin:0 0 4px">Profil testé / profil corrigé</div><p class="mut" id="rprop-intro" style="margin:0 0 8px;font-size:13px"></p>'+
+  '<div class="sc"><table><thead><tr><th>Paramètre</th><th id="rprop-ha">Testé</th><th>Corrigé</th></tr></thead><tbody id="rprop-body"></tbody></table></div>'+
+  '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="pri" id="rprop-see" style="flex:1 1 100%">Voir ancien / nouveau</button><button id="rprop-test" style="flex:1 1 100%">Tester la version corrigée</button></div>'+
+  '<p class="mut" style="font-size:12px;margin:8px 0 0">« Voir » affiche la comparaison sans rien modifier. « Tester » crée la version corrigée (le profil d’origine reste intact) et ouvre l’onglet Essai. Proposition indicative : environ 15 à 20 % d’écart, à tester un réglage à la fois. Les paramètres sans proposition chiffrée restent identiques : suivez le conseil écrit ci-dessus.</p>';
+ anchor.parentNode.insertBefore(card,anchor);
+ const rc=$("#rcmp");if(rc)card.after(rc);
+ const isNum=v=>/^-?\d+([.,]\d+)?$/.test(String(v).trim());
+ const num=v=>parseFloat(String(v).trim().replace(",","."));
+ const fmt=x=>String(+x.toPrecision(3));
+ function propose(name,adv,cur){
+  if(!isNum(cur))return cur;
+  const v=num(cur);let f=null,lvl=null;
+  if(["Gain de barre","Gain / P","P"].includes(name)){if(adv==="Augmenter modérément")f=1.15;else if(adv==="Diminuer légèrement")f=.85;else if(adv==="Maintenir ou baisser un cran")f=.95}
+  else if(["Contre-barre","Amortissement / D","D","DD"].includes(name)){if(adv==="Augmenter")f=1.2;else if(adv==="Diminuer légèrement")f=.85}
+  else if(["Filtre état de mer","Niveau de réponse"].includes(name)){if(adv==="Augmenter le filtrage"||adv==="Monter d’un niveau")lvl=1;else if(adv==="Réduire le filtrage"||adv==="Baisser d’un niveau")lvl=-1}
+  if(f!=null)return fmt(v*f);
+  if(lvl!=null)return String(Math.round(v)+lvl);
+  return cur;
+ }
+ let ctx=null;
+ function build(){
+  const e=S.events.filter(x=>x.pid==S.pilot).slice(-1)[0];
+  if(!e){card.style.display="none";ctx=null;return}
+  const an=analyzeEvent(e),params=(e.params&&e.params.length?e.params:S.params);
+  const A=S.profiles.find(p=>!p.corr&&p.pilot===e.pid&&sigP(p.params)===sigP(params));
+  const C=A?S.profiles.find(p=>p.corr&&p.of===A.name&&p.pilot===A.pilot):null;
+  const prop=params.map(q=>{const r=an.rows.find(x=>x.name===q.n);return{n:q.n,v:String(q.v==null?"":q.v).trim(),c:propose(q.n,r?r.advice:"",String(q.v==null?"":q.v).trim())}});
+  const corr=prop.map(p=>{if(C){const z=C.params.find(x=>x.n===p.n);return z?String(z.v).trim():p.c}return p.c});
+  ctx={e,A,C,params,prop,corr};
+  const name=A?A.name:"réglages de l’essai";
+  $("#rprop-ha").textContent=name;
+  $("#rprop-intro").textContent=(C?"Une version corrigée existe déjà : « "+C.name+" ». ":"Le logiciel propose ces valeurs à partir de l’essai. ")+"Votre profil « "+name+" » n’est pas modifié."+(prop.every(p=>!p.v)?" Notez d’abord vos valeurs actuelles dans Réglages pour obtenir des valeurs chiffrées.":"");
+  $("#rprop-body").innerHTML=prop.map((p,i)=>{const d=(p.v||"—")!==(corr[i]||"—");
+   return '<tr'+(d?' style="background:rgba(240,165,0,.14)"':"")+'><td><b>'+esc(p.n)+'</b></td><td>'+esc(p.v||"—")+'</td><td'+(d?' class="best"':"")+'>'+esc(corr[i]||"—")+'</td></tr>'}).join("");
+  card.style.display="block";
+ }
+ function ensure(){
+  if(!ctx)return null;
+  let {A,C}=ctx;
+  if(!A){const name=S.pilot+" – "+new Date().toLocaleDateString("fr-FR");A={name,pilot:S.pilot,params:cp(ctx.params)};S.profiles.push(A)}
+  if(!C){C={name:A.name+" (corrigé)",pilot:A.pilot,params:ctx.prop.map(p=>({n:p.n,v:p.c})),corr:true,of:A.name};S.profiles.push(C)}
+  S.selA=key(A);S.rcManual=false;save();redraw();
+  return {A,C};
+ }
+ $("#rprop-see").onclick=()=>{
+  const r=ensure();if(!r)return;
+  build();const c=$("#rcmp");
+  if(c){S.rcManual=false;renderResult();c.scrollIntoView({behavior:"smooth",block:"start"})}
+ };
+ $("#rprop-test").onclick=()=>{
+  const r=ensure();if(!r)return;
+  S.pilot=r.C.pilot;S.params=cp(r.C.params);save();renderSet();paint();
+  document.querySelector('nav button[data-t="ess"]').click();
+ };
+ const _r=renderResult;
+ renderResult=function(){_r();build()};
+ build();
+})();
+</script>
+</body></html>
